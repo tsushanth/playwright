@@ -1016,9 +1016,9 @@ it('postData should return empty string when overriding body with empty string',
   await page.route('**/*', route => {
     void route.continue({ postData: '' });
   });
-  const [request] = await Promise.all([
-    page.waitForRequest('**'),
-    page.evaluate(({ url }) => fetch(url, { method: 'POST', body: 'original' }), { url: server.PREFIX + '/sleep.zzz' }),
+  const [serverRequest] = await Promise.all([
+    server.waitForRequest('/sleep.zzz'),
+    page.evaluate(() => fetch('/sleep.zzz', { method: 'POST', body: 'original' })),
   ]);
-  expect(request.postData()).toBe('');
+  expect((await serverRequest.postBody).toString('utf8')).toBe('');
 });
